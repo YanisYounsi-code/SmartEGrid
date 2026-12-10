@@ -27,6 +27,8 @@ VS Code : installer les extensions **Python** et **Ruff**, et choisir l'interpr�
 | Tests | `uv run pytest` |
 | Mettre le code au propre | `uv run ruff format .` puis `uv run ruff check --fix .` |
 | Créer les tables | `psql "$DATABASE_URL" -f db/schema.sql` (ou coller le fichier dans l'éditeur SQL de Neon) |
+| Créer l'entrepôt en étoile | `psql "$DATABASE_URL" -f db/entrepot.sql` |
+| Remplir l'entrepôt | `SELECT dw.charger();` (après le chargement de `mesures`) |
 
 Ajouter une librairie : `uv add nom` (jamais `pip install`), puis commiter `pyproject.toml` et `uv.lock`.
 
@@ -35,7 +37,8 @@ Ajouter une librairie : `uv add nom` (jamais `pip install`), puis commiter `pypr
 | Dossier | Rôle | Qui |
 |---|---|---|
 | `pipeline/` | Nettoyage du CSV → table `mesures` + Parquet | Mahdi |
-| `db/schema.sql` | Les 8 tables, la fonction prix et la vue horaire | Mahdi |
+| `db/schema.sql` | Les 8 tables de l'application, la fonction prix et la vue horaire | Mahdi |
+| `db/entrepot.sql` | Entrepôt en étoile (schéma `dw`) pour les analyses et le rapport | Mahdi, Yanis |
 | `simulateur/` | Rejeu minute par minute, anomalies injectées, actions appliquées | Kamel (proposé) |
 | `ia/` | Détection d'anomalies et prévision 24 h | Melissa, Chahinaz |
 | `optimiseur/` | 2-3 recommandations chiffrées en kWh et € | Chahinaz, Mahdi |
