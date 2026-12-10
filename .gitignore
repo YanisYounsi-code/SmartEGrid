@@ -1,0 +1,18 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets et données (jamais dans Git)
+.env
+data/*
+!data/.gitkeep
+*.parquet
+.pytest_cache/
+.ruff_cache/
