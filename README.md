@@ -61,11 +61,14 @@ sans attendre l'IA. Chaque route passera ensuite sur PostgreSQL sans changer son
 
 | Date | Objectif |
 |---|---|
-| mer. 9/12 | Dépôt, Neon, schéma créé |
-| jeu. 10/12 | Tout le monde a fait `uv sync` ; `mesures` chargée ; API factice |
-| 11 → 13/12 | Chaque brique avance en parallèle ; pages du dashboard sur l'API factice |
-| lun. 14/12 | API sur les vraies tables, courbe live réelle |
-| 15 → 16/12 | IA + optimiseur écrivent en base ; boucle complète avec « Appliquer » |
-| jeu. 17/12, 20 h | Gel du code |
-| 18 → 19/12 | Tests, captures, rapport, répétition |
-| dim. 20/12 | Rendu (visé avant 18 h) |
+| mer. 9/12 → jeu. 10/12 | Dépôt, API factice, entrepôt en étoile, base Neon |
+| ven. 11/12 | Nettoyage du CSV, `mesures` et entrepôt chargés |
+| 11 → 13/12 | Simulateur, pages du dashboard, début de l'IA |
+| lun. 14/12 | API sur les vraies tables ; détection d'anomalies |
+| 14 → 15/12 | Prévision 24 h et optimiseur |
+| mer. 16/12 | Boucle complète avec « Appliquer » |
+| **jeu. 17/12, 20 h** | **V1 fiable, testée et documentée (gel du code)** |
+| **ven. 18/12** | **Hackathon : fusion avec les autres équipes du sujet** |
+| 19 → 20/12 | Rapport et rendu (dim. 20/12, 23 h 59) |
+
+Suivi détaillé, étape par étape : https://claude.ai/artifact/1m5s1tkTZ5T1LkZuAKnzNX.
