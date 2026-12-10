@@ -1,0 +1,207 @@
+{
+  "_info": "SmartEGrid · exemples de réponses de l'API (conception du 29/11/2026). Heures simulées en ISO 8601 sans fuseau. Valeurs fictives, pour développer le dashboard avant que l'IA existe.",
+  "GET /etat": {
+    "ts_simule": "2009-01-14T19:20:00",
+    "vitesse": 60,
+    "en_cours": true,
+    "periode_demo": {
+      "debut": "2009-01-12T00:00:00",
+      "fin": "2009-01-25T23:59:00"
+    }
+  },
+  "GET /consommation": {
+    "pas": "heure",
+    "unite": "kW",
+    "series": {
+      "reference": [
+        {
+          "ts": "2009-01-14T18:00:00",
+          "puissance_kw": 2.84,
+          "energie_kwh": 2.84,
+          "cout_eur": 0.77,
+          "periode": "HP"
+        },
+        {
+          "ts": "2009-01-14T19:00:00",
+          "puissance_kw": 4.12,
+          "energie_kwh": 4.12,
+          "cout_eur": 1.11,
+          "periode": "HP"
+        },
+        {
+          "ts": "2009-01-14T20:00:00",
+          "puissance_kw": null,
+          "energie_kwh": null,
+          "cout_eur": null,
+          "periode": "HP",
+          "manquant": true
+        }
+      ],
+      "optimise": [
+        {
+          "ts": "2009-01-14T18:00:00",
+          "puissance_kw": 2.84,
+          "energie_kwh": 2.84,
+          "cout_eur": 0.77,
+          "periode": "HP"
+        },
+        {
+          "ts": "2009-01-14T19:00:00",
+          "puissance_kw": 3.02,
+          "energie_kwh": 3.02,
+          "cout_eur": 0.82,
+          "periode": "HP"
+        },
+        {
+          "ts": "2009-01-14T20:00:00",
+          "puissance_kw": null,
+          "energie_kwh": null,
+          "cout_eur": null,
+          "periode": "HP",
+          "manquant": true
+        }
+      ]
+    },
+    "totaux": {
+      "reference": {
+        "energie_kwh": 6.96,
+        "cout_eur": 1.88
+      },
+      "optimise": {
+        "energie_kwh": 5.86,
+        "cout_eur": 1.59
+      },
+      "economie_eur": 0.29
+    }
+  },
+  "GET /anomalies": {
+    "anomalies": [
+      {
+        "id": 31,
+        "type": "appareil_oublie",
+        "sous_compteur": 1,
+        "ts_debut": "2009-01-14T13:10:00",
+        "ts_fin": null,
+        "score": 0.91,
+        "exces_kwh": 2.3,
+        "methode": "zscore",
+        "statut": "nouvelle",
+        "message": "Le four semble allumé depuis 70 min."
+      },
+      {
+        "id": 30,
+        "type": "pic",
+        "sous_compteur": null,
+        "ts_debut": "2009-01-14T08:02:00",
+        "ts_fin": "2009-01-14T08:11:00",
+        "score": 0.84,
+        "exces_kwh": 0.6,
+        "methode": "zscore",
+        "statut": "vue",
+        "message": "Pic de 6,8 kW pendant 9 min."
+      }
+    ],
+    "pics_prevus": [
+      {
+        "ts": "2009-01-14T20:00:00",
+        "valeur_kw": 4.6,
+        "seuil_kw": 4.2
+      }
+    ]
+  },
+  "GET /prevision": {
+    "cree_le": "2009-01-14T19:00:00",
+    "seuil_pic_kw": 4.2,
+    "points": [
+      {
+        "ts": "2009-01-14T20:00:00",
+        "modele_kw": 4.6,
+        "reference_kw": 3.9
+      },
+      {
+        "ts": "2009-01-14T21:00:00",
+        "modele_kw": 3.1,
+        "reference_kw": 3.4
+      },
+      {
+        "ts": "2009-01-14T22:00:00",
+        "modele_kw": 1.8,
+        "reference_kw": 2.2
+      }
+    ],
+    "_note": "24 points en réalité, 3 montrés ici."
+  },
+  "GET /recommandations": {
+    "recommandations": [
+      {
+        "id": 12,
+        "code": "decaler_lavage",
+        "titre": "Décaler le lave-linge à 22 h",
+        "explication": "Un cycle vient de démarrer en heures pleines. Le reprendre à 22 h coûte moins cher.",
+        "effet_confort": "Linge prêt environ 2 h plus tard.",
+        "sous_compteur": 2,
+        "ts_debut": "2009-01-14T19:05:00",
+        "ts_fin": "2009-01-14T20:30:00",
+        "nouveau_debut": "2009-01-14T22:00:00",
+        "energie_kwh": 1.5,
+        "gain_kwh": 0.0,
+        "gain_eur": 0.09,
+        "mode": "conseil",
+        "statut": "proposee",
+        "creee_le": "2009-01-14T19:15:00"
+      },
+      {
+        "id": 13,
+        "code": "couper_oubli",
+        "titre": "Couper le four",
+        "explication": "Le four consomme 2 kW depuis 70 min sans interruption.",
+        "effet_confort": "Aucun si le four a été oublié.",
+        "sous_compteur": 1,
+        "ts_debut": "2009-01-14T14:20:00",
+        "ts_fin": "2009-01-14T16:00:00",
+        "nouveau_debut": null,
+        "energie_kwh": 3.3,
+        "gain_kwh": 3.3,
+        "gain_eur": 0.89,
+        "mode": "auto",
+        "statut": "proposee",
+        "anomalie_id": 31,
+        "creee_le": "2009-01-14T14:20:00"
+      }
+    ]
+  },
+  "POST /recommandations/12/appliquer": {
+    "recommandation": {
+      "id": 12,
+      "code": "decaler_lavage",
+      "statut": "appliquee"
+    },
+    "action": {
+      "id": 7,
+      "type": "decalage",
+      "sous_compteur": 2,
+      "debut": "2009-01-14T19:05:00",
+      "fin": "2009-01-14T20:30:00",
+      "nouveau_debut": "2009-01-14T22:00:00",
+      "origine": "utilisateur"
+    },
+    "gain_kwh": 0.0,
+    "gain_eur": 0.09,
+    "energie_decalee_kwh": 1.5
+  },
+  "POST /recommandations/12/refuser": {
+    "recommandation": {
+      "id": 12,
+      "code": "decaler_lavage",
+      "statut": "refusee"
+    }
+  },
+  "Erreur 409 (POST /recommandations/12/appliquer une 2e fois)": {
+    "erreur": "recommandation_deja_traitee",
+    "message": "La recommandation 12 a déjà été appliquée."
+  },
+  "Erreur 404": {
+    "erreur": "recommandation_inconnue",
+    "message": "Aucune recommandation avec l'id 99."
+  }
+}
