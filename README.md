@@ -41,9 +41,9 @@ Ajouter une librairie : `uv add nom` (jamais `pip install`), puis commiter `pypr
 | `db/entrepot.sql` | Entrepôt en étoile (schéma `dw`) pour les analyses et le rapport | Mahdi, Yanis |
 | `simulateur/` | Rejeu minute par minute, anomalies injectées, actions appliquées | Kamel (proposé) |
 | `ia/` | Détection d'anomalies et prévision 24 h | Melissa, Chahinaz |
-| `optimiseur/` | 2-3 recommandations chiffrées en kWh et € | Chahinaz, Mahdi |
+| `optimiseur/` | Fonctions de calcul des recommandations (kWh et €), appelées par la page Optimiseur du dashboard | Chahinaz, Mahdi |
 | `api/` | Routes FastAPI lues par le dashboard | Yanis |
-| `dashboard/` | Pages Streamlit + Plotly | Yanis |
+| `dashboard/` | Pages Streamlit + Plotly, dont la page Optimiseur | Yanis |
 | `tests/` | Tests pytest | tout le monde |
 
 L'API renvoie pour l'instant les exemples de `api/exemples.json` : le dashboard se construit
