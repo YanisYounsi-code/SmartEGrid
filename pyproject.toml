@@ -29,6 +29,10 @@ line-length = 120
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI utilise Query(...) dans les valeurs par défaut : c'est voulu
+extend-immutable-calls = ["fastapi.Query"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

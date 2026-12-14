@@ -40,6 +40,8 @@ def test_page_sans_erreur(page):
     at = AppTest.from_file(str(DASH / page), default_timeout=20).run()
     assert not at.exception, at.exception
     assert not at.error, [e.value for e in at.error]
+    assert at.title, "la page n'a rien affiché (erreur de syntaxe ?)"
+    assert at.metric, "aucun chiffre clé affiché"
 
 
 def test_appliquer_retire_la_recommandation():

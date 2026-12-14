@@ -140,9 +140,10 @@ SELECT scenario,
 FROM mesures_live
 GROUP BY scenario, date_trunc('hour', ts);
 
--- Valeurs D'EXEMPLE : à remplacer par les prix relevés sur edf.fr (option Heures Creuses)
+-- Tarif Bleu EDF, option Heures Creuses, prix TTC du kWh (grille du 1er août 2026, identique
+-- pour toutes les puissances). Plage creuse : 8 h par jour ; 22 h - 6 h est la plage la plus courante.
 INSERT INTO tarifs (periode, heure_debut, heure_fin, prix_kwh, source, releve_le) VALUES
-    ('HC', '22:00', '06:00', 0.2100, 'EXEMPLE - à remplacer', NULL),
-    ('HP', '06:00', '22:00', 0.2700, 'EXEMPLE - à remplacer', NULL);
+    ('HC', '22:00', '06:00', 0.1589, 'Tarif Bleu EDF option HC, grille du 01/08/2026 (selectra.info)', '2026-12-14'),
+    ('HP', '06:00', '22:00', 0.2142, 'Tarif Bleu EDF option HC, grille du 01/08/2026 (selectra.info)', '2026-12-14');
 
 INSERT INTO etat_simulation (id, ts_simule) VALUES (1, '2009-01-12 00:00:00');

@@ -18,19 +18,49 @@ Projet M1, groupe 2.2. Rendu : dimanche 20 décembre 2026, 23 h 59.
 
 VS Code : installer les extensions **Python** et **Ruff**, et choisir l'interpréteur `.venv`.
 
-## Lancer
+## Lancer la démo (3 terminaux, dans le dossier du projet)
+
+| Ordre | Quoi | Commande |
+|---|---|---|
+| 0 (une fois) | Remplir la base avec le CSV | `uv run python -m pipeline.nettoyage` |
+| 1 | Simulateur : rejoue janvier 2009, injecte les anomalies, lance l'IA | `uv run python -m simulateur.rejeu --reinitialiser --avance "2009-01-14 18:00"` |
+| 2 | API (doc interactive sur http://localhost:8000/docs) | `uv run fastapi dev api/main.py` |
+| 3 | Dashboard (s'ouvre dans le navigateur) | `uv run streamlit run dashboard/Accueil.py` |
+
+- Au premier lancement, le simulateur entraîne l'IA sur 2007-2008 (environ une minute), puis garde
+  les modèles dans `data/`. `--reentrainer` force un nouvel entraînement.
+- `--avance` fait défiler vite jusqu'à une heure intéressante (le soir, quand la maison consomme),
+  puis le simulateur continue en temps réel : 1 seconde = 1 minute simulée (`--vitesse 5` pour aller 5 fois plus vite).
+- Ctrl+C arrête le simulateur ; relancé sans `--reinitialiser`, il reprend où il en était.
+- Sans `DATABASE_URL` dans `.env`, l'API passe en **mode factice** : elle renvoie les exemples de
+  `api/exemples.json`. Pratique pour travailler sur le dashboard sans base.
+
+## Autres commandes
 
 | Quoi | Commande |
 |---|---|
-| API (http://localhost:8000/docs) | `uv run fastapi dev api/main.py` |
-| Dashboard (2e terminal) | `uv run streamlit run dashboard/Accueil.py` |
-| Tests | `uv run pytest` |
+| Tests (24 tests, sans base) | `uv run pytest` |
+| Test de bout en bout sur une base PostgreSQL de test | `DATABASE_URL_TEST=postgresql+psycopg://… uv run pytest tests/test_integration.py` |
+| Mesurer l'IA (précision, rappel, MAE) pour le rapport | `uv run python -m ia.evaluation` |
 | Mettre le code au propre | `uv run ruff format .` puis `uv run ruff check --fix .` |
-| Créer les tables | `psql "$DATABASE_URL" -f db/schema.sql` (ou coller le fichier dans l'éditeur SQL de Neon) |
-| Créer l'entrepôt en étoile | `psql "$DATABASE_URL" -f db/entrepot.sql` |
-| Remplir l'entrepôt | `SELECT dw.charger();` (après le chargement de `mesures`) |
+| Créer les tables | `psql "$DATABASE_URL" -f db/schema.sql` puis `-f db/entrepot.sql` (déjà fait dans Neon) |
 
 Ajouter une librairie : `uv add nom` (jamais `pip install`), puis commiter `pyproject.toml` et `uv.lock`.
+
+## Comment les briques se parlent
+
+```
+CSV UCI ──pipeline/nettoyage.py──▶ mesures ──▶ entrepôt dw (étoile, pour les analyses)
+                                      │
+                         simulateur/rejeu.py (1 s = 1 min)
+             injecte des anomalies, lit actions, écrit mesures_live (reference + optimise)
+               ├─ toutes les 15 min : ia/detection.py ──▶ anomalies
+               └─ toutes les heures : ia/prevision.py ──▶ previsions
+                                      │
+                 api/main.py (FastAPI) ── lit tout, et appelle optimiseur/recommandations.py
+                                      │      avec les réglages de la page Optimiseur
+                 dashboard/ (Streamlit) ── « Appliquer » ──▶ actions ──▶ le simulateur change la courbe
+```
 
 ## Qui fait quoi
 
@@ -39,15 +69,15 @@ Ajouter une librairie : `uv add nom` (jamais `pip install`), puis commiter `pypr
 | `pipeline/` | Nettoyage du CSV → table `mesures` + Parquet | Mahdi |
 | `db/schema.sql` | Les 8 tables de l'application, la fonction prix et la vue horaire | Mahdi |
 | `db/entrepot.sql` | Entrepôt en étoile (schéma `dw`) pour les analyses et le rapport | Mahdi, Yanis |
-| `simulateur/` | Rejeu minute par minute, anomalies injectées, actions appliquées | Kamel (proposé) |
-| `ia/` | Détection d'anomalies et prévision 24 h | Melissa, Chahinaz |
+| `simulateur/` | Rejeu minute par minute (`rejeu.py`), anomalies injectées (`anomalies.py`), effet des actions (`actions.py`) | Kamel (proposé) |
+| `ia/` | Détection d'anomalies (`detection.py`), prévision 24 h (`prevision.py`), mesures de qualité (`evaluation.py`) | Melissa, Chahinaz |
 | `optimiseur/` | Fonctions de calcul des recommandations (kWh et €), appelées par la page Optimiseur du dashboard | Chahinaz, Mahdi |
-| `api/` | Routes FastAPI lues par le dashboard | Yanis |
+| `api/` | Routes FastAPI (`main.py`) et requêtes SQL (`donnees.py`) | Yanis |
 | `dashboard/` | Pages Streamlit + Plotly, dont la page Optimiseur | Yanis |
 | `tests/` | Tests pytest | tout le monde |
 
-L'API renvoie pour l'instant les exemples de `api/exemples.json` : le dashboard se construit
-sans attendre l'IA. Chaque route passera ensuite sur PostgreSQL sans changer son format.
+Réglages communs (période de démo, période d'entraînement, graine) : `reglages.py`.
+Tarif : Tarif Bleu EDF option Heures Creuses, grille du 1er août 2026 (HP 0,2142 €/kWh, HC 0,1589 €/kWh, HC de 22 h à 6 h).
 
 ## Travailler à cinq avec Git
 

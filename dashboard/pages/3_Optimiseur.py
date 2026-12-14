@@ -1,9 +1,8 @@
 """Page Optimiseur : réglages, recommandations chiffrées, bouton Appliquer.
 
 Décision du 10/12 : l'optimiseur vit ici, dans le dashboard.
-- Aujourd'hui (API factice) : la liste vient de GET /recommandations.
-- Bientôt : la page appellera directement les fonctions de optimiseur/recommandations.py
-  avec les réglages ci-dessous, et les recommandations se recalculeront à chaque changement.
+À chaque changement de réglage, la page redemande GET /recommandations avec ces réglages ;
+l'API appelle alors optimiseur/recommandations.py et renvoie des recommandations recalculées.
 « Appliquer » appelle POST /recommandations/{id}/appliquer, qui écrira dans la table actions ;
 le simulateur la lit et modifie la courbe « optimisée » visible sur l'accueil.
 """
@@ -36,10 +35,16 @@ st.caption(
     f"Heures creuses de {debut_hc} h à {fin_hc} h · zones : {', '.join(SOUS_COMPTEURS[z] for z in zones) or 'aucune'}"
 )
 
-# 2. Les recommandations proposées, filtrées par les zones choisies
-data = appeler("/recommandations", statut="proposee")
+# 2. Les recommandations, recalculées par l'optimiseur avec ces réglages
+data = appeler("/recommandations", statut="proposee", hc_debut=debut_hc, hc_fin=fin_hc, zones=zones, mode=mode)
 if data is not None:
     recos = [r for r in data["recommandations"] if r["sous_compteur"] in zones or r["sous_compteur"] is None]
+    # Mode auto : les règles simples (mode « auto », ex. couper un appareil oublié) s'appliquent seules
+    if mode == "auto":
+        for r in [r for r in recos if r["mode"] == "auto"]:
+            if appeler(f"/recommandations/{r['id']}/appliquer", methode="POST"):
+                st.toast(f"Appliqué automatiquement : {r['titre']}")
+        recos = [r for r in recos if r["mode"] != "auto"]
     st.metric("Économie possible", f"{sum(float(r['gain_eur']) for r in recos):.2f} €")
     if not recos:
         st.info("Aucune recommandation pour ces réglages.")
