@@ -60,12 +60,12 @@ if data is not None:
             gauche.caption(f"{SOUS_COMPTEURS[r['sous_compteur']]} · de {heure(r['ts_debut'])} à {heure(r['ts_fin'])}")
             droite.metric("Gain", f"{float(r['gain_eur']):.2f} €")
             # 3. Les boutons. Chaque bouton a une clé unique, sinon Streamlit ne sait pas lequel a été cliqué.
-            b1, b2 = droite.columns(2)
-            if b1.button("Appliquer", key=f"ok{r['id']}", type="primary"):
+            #    L'un sous l'autre, sur toute la largeur : côte à côte, « Appliquer » était coupé.
+            if droite.button("Appliquer", key=f"ok{r['id']}", type="primary", width="stretch"):
                 if appeler(f"/recommandations/{r['id']}/appliquer", methode="POST"):
                     st.toast(f"Appliqué : {r['titre']}")
                     st.rerun()  # on relit la page : la recommandation disparaît de la liste
-            if b2.button("Refuser", key=f"non{r['id']}"):
+            if droite.button("Refuser", key=f"non{r['id']}", width="stretch"):
                 if appeler(f"/recommandations/{r['id']}/refuser", methode="POST"):
                     st.rerun()
 
