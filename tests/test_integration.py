@@ -28,8 +28,9 @@ def base():
 
     connexion.engine.cache_clear()
     with connexion.engine().begin() as cx:
-        for f in ("schema.sql", "entrepot.sql"):
-            cx.exec_driver_sql((RACINE / "db" / f).read_text(encoding="utf-8"))
+        from db.creer import creer
+
+        creer(cx)
 
     from pipeline.nettoyage import charger_en_base
 
