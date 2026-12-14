@@ -21,21 +21,49 @@ TYPES_ANOMALIE = {
 }
 
 
+@st.cache_resource
+def _client() -> httpx.Client:
+    """Un seul client HTTP pour toute l'appli : la connexion à l'API est gardée ouverte."""
+    return httpx.Client(base_url=API, timeout=10)
+
+
+def _envoyer(methode: str, route: str, params: dict) -> tuple[int, dict | None]:
+    """Fait l'appel HTTP. Renvoie (code HTTP, JSON) ; code 0 si l'API ne répond pas."""
+    try:
+        r = _client().request(methode, route, params=params)
+    except httpx.HTTPError:
+        return 0, None
+    return r.status_code, r.json()
+
+
+@st.cache_data(ttl=3, show_spinner=False)
+def _lire(route: str, params: tuple) -> tuple[int, dict | None]:
+    """GET mis en cache 3 s : changer de page ne redemande pas ce qu'on vient de lire."""
+    return _envoyer("GET", route, dict(params))
+
+
 def appeler(route: str, methode: str = "GET", **params) -> dict | None:
     """Appelle l'API. Renvoie le JSON, ou None après avoir affiché une erreur lisible.
 
-    Les erreurs « métier » (404, 409) sont montrées avec le message de l'API, pas comme un plantage.
+    Les lectures (GET) passent par le cache ; une écriture (POST) vide le cache pour que la
+    page suivante voie le changement. Les erreurs « métier » (404, 409) sont montrées avec le
+    message de l'API, pas comme un plantage.
     """
-    try:
-        r = httpx.request(methode, f"{API}{route}", params=params, timeout=5)
-    except httpx.HTTPError:
-        st.error(f"L'API ne répond pas sur {API}. Lance-la avec : uv run fastapi dev api/main.py")
+    if methode == "GET":
+        cle = tuple(sorted((k, tuple(v) if isinstance(v, list) else v) for k, v in params.items()))
+        code, corps = _lire(route, cle)
+    else:
+        code, corps = _envoyer(methode, route, params)
+        _lire.clear()
+    if code == 0:
+        _lire.clear()  # ne pas garder « API absente » en mémoire
+        st.error(f"L'API ne répond pas sur {API}. Lance-la avec : uv run fastapi run api/main.py")
         return None
-    if r.status_code >= 400:
-        detail = r.json().get("detail", {})
-        st.warning(detail.get("message", f"Erreur {r.status_code}") if isinstance(detail, dict) else str(detail))
+    if code >= 400:
+        detail = (corps or {}).get("detail", {})
+        st.warning(detail.get("message", f"Erreur {code}") if isinstance(detail, dict) else str(detail))
         return None
-    return r.json()
+    return corps
 
 
 def entete(titre: str) -> None:

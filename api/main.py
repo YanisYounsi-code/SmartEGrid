@@ -96,19 +96,21 @@ def prevision():
 
 @app.get("/recommandations")
 def recommandations(
-    statut: str | None = Query(None, pattern="^(proposee|appliquee|refusee|expiree)$"),
+    statut: str | None = Query(None, pattern="^(proposee|appliquee|refusee|expiree|traitees)$"),
     hc_debut: int | None = Query(None, ge=0, le=23),
     hc_fin: int | None = Query(None, ge=0, le=23),
     zones: list[int] = Query([1, 2, 3]),
     mode: str = Query("conseil", pattern="^(conseil|auto)$"),
 ):
     """Recommandations de l'optimiseur. Avec statut=proposee, elles sont recalculées à la volée
-    à partir des réglages de la page Optimiseur (heures creuses, zones, mode)."""
+    à partir des réglages de la page Optimiseur (heures creuses, zones, mode).
+    statut=traitees renvoie d'un coup les appliquées et les refusées."""
     if MODE_REEL:
-        return donnees.recommandations(statut, hc_debut, hc_fin, zones, mode)
+        return donnees.recommandations(statut, hc_debut, hc_fin, tuple(zones), mode)
     recos = list(RECOS.values())
     if statut:
-        recos = [r for r in recos if r["statut"] == statut]
+        voulus = ("appliquee", "refusee") if statut == "traitees" else (statut,)
+        recos = [r for r in recos if r["statut"] in voulus]
     return {"recommandations": recos}
 
 

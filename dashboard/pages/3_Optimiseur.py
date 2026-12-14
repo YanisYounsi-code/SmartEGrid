@@ -70,6 +70,5 @@ if data is not None:
                     st.rerun()
 
     with st.expander("Déjà traitées"):
-        for statut in ("appliquee", "refusee"):
-            for r in (appeler("/recommandations", statut=statut) or {"recommandations": []})["recommandations"]:
-                st.write(f"{'✓' if statut == 'appliquee' else '✗'} {r['titre']} ({float(r['gain_eur']):.2f} €)")
+        for r in (appeler("/recommandations", statut="traitees") or {"recommandations": []})["recommandations"]:
+            st.write(f"{'✓' if r['statut'] == 'appliquee' else '✗'} {r['titre']} ({float(r['gain_eur']):.2f} €)")

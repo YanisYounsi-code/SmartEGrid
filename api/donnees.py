@@ -5,7 +5,8 @@ au format décidé dans la conception (api/exemples.json). api/main.py ne fait q
 Les valeurs sont toujours passées à part (:nom), jamais collées dans le SQL : pas d'injection possible.
 """
 
-from functools import lru_cache
+import time
+from functools import lru_cache, wraps
 
 import pandas as pd
 from sqlalchemy import text
@@ -22,6 +23,39 @@ MESSAGES = {
 }
 
 
+# Petit cache en mémoire : la base Neon est à Francfort, chaque requête coûte un aller-retour.
+# Quand on change de page dans le dashboard, les mêmes questions reviennent en quelques secondes :
+# on garde la réponse quelques secondes au lieu de redemander à la base.
+_CACHE: dict = {}
+
+
+def memo(secondes: float):
+    """Garde le résultat d'une fonction `secondes` secondes, pour les mêmes arguments."""
+
+    def decorateur(f):
+        @wraps(f)
+        def enveloppe(*args, **kwargs):
+            def figer(v):  # une liste ne peut pas servir de clé : on la change en tuple
+                return tuple(v) if isinstance(v, list) else v
+
+            cle = (f.__name__, tuple(map(figer, args)), tuple(sorted((k, figer(v)) for k, v in kwargs.items())))
+            trouve = _CACHE.get(cle)
+            if trouve and time.monotonic() - trouve[0] < secondes:
+                return trouve[1]
+            resultat = f(*args, **kwargs)
+            _CACHE[cle] = (time.monotonic(), resultat)
+            return resultat
+
+        return enveloppe
+
+    return decorateur
+
+
+def vider_cache() -> None:
+    """Après une écriture (Appliquer, Refuser, Vue), les réponses gardées ne sont plus à jour."""
+    _CACHE.clear()
+
+
 def _iso(v):
     return None if v is None or pd.isna(v) else pd.Timestamp(v).isoformat()
 
@@ -30,6 +64,7 @@ def _maintenant(cx) -> pd.Timestamp:
     return pd.Timestamp(cx.execute(text("SELECT ts_simule FROM etat_simulation WHERE id = 1")).scalar())
 
 
+@memo(2)
 def etat() -> dict:
     with engine().connect() as cx:
         e = cx.execute(text("SELECT * FROM etat_simulation WHERE id = 1")).mappings().one()
@@ -41,6 +76,7 @@ def etat() -> dict:
     }
 
 
+@memo(4)
 def consommation(debut: str | None, fin: str | None, pas: str, scenario: str) -> dict:
     scenarios = ["reference", "optimise"] if scenario == "les_deux" else [scenario]
     with engine().connect() as cx:
@@ -106,6 +142,7 @@ def _message(a, maintenant: pd.Timestamp) -> str:
     return MESSAGES[a["type"]].format(duree=max(duree, 1), kwh=kwh, kw=kwh * 60 / max(duree, 1))
 
 
+@memo(4)
 def anomalies(depuis: str | None) -> dict:
     with engine().connect() as cx:
         maintenant = _maintenant(cx)
@@ -145,6 +182,7 @@ def anomalies(depuis: str | None) -> dict:
     }
 
 
+@memo(10)
 def prevision() -> dict:
     with engine().connect() as cx:
         lignes = (
@@ -167,11 +205,12 @@ def prevision() -> dict:
 
 
 def _tarif(cx, hc_debut: int | None, hc_fin: int | None) -> Tarif:
-    prix = dict(cx.execute(text("SELECT periode, prix_kwh FROM tarifs")).all())
-    hc = cx.execute(text("SELECT heure_debut, heure_fin FROM tarifs WHERE periode = 'HC'")).one()
+    lignes = {r["periode"]: r for r in cx.execute(text("SELECT * FROM tarifs")).mappings()}  # 1 seule requête
+    prix = {p: r["prix_kwh"] for p, r in lignes.items()}
+    hc = lignes["HC"]
     return Tarif(
-        hc_debut=hc[0].hour if hc_debut is None else hc_debut,
-        hc_fin=hc[1].hour if hc_fin is None else hc_fin,
+        hc_debut=hc["heure_debut"].hour if hc_debut is None else hc_debut,
+        hc_fin=hc["heure_fin"].hour if hc_fin is None else hc_fin,
         prix_hp=float(prix["HP"]),
         prix_hc=float(prix["HC"]),
     )
@@ -191,6 +230,7 @@ def _reco_json(r) -> dict:
     return d
 
 
+@memo(4)
 def recommandations(statut: str | None, hc_debut: int | None, hc_fin: int | None, zones: list[int], mode: str) -> dict:
     """Pour statut=proposee : l'optimiseur recalcule tout de suite avec les réglages de la page.
 
@@ -239,7 +279,8 @@ def recommandations(statut: str | None, hc_debut: int | None, hc_fin: int | None
             statut = "proposee"
         lignes = (
             cx.execute(
-                text("SELECT * FROM recommandations WHERE statut = :s ORDER BY gain_eur DESC, id"), {"s": statut}
+                text("SELECT * FROM recommandations WHERE statut = ANY(:s) ORDER BY gain_eur DESC, id"),
+                {"s": ["appliquee", "refusee"] if statut == "traitees" else [statut]},
             )
             .mappings()
             .all()
@@ -257,6 +298,7 @@ class DejaTraitee(Exception):
 
 def traiter(reco_id: int, decision: str) -> dict:
     """decision = 'appliquee' ou 'refusee'. Appliquer crée aussi l'action lue par le simulateur."""
+    vider_cache()
     with engine().begin() as cx:  # begin() : tout ou rien, dans une seule transaction
         r = (
             cx.execute(text("SELECT * FROM recommandations WHERE id = :id FOR UPDATE"), {"id": reco_id})
@@ -304,5 +346,6 @@ def traiter(reco_id: int, decision: str) -> dict:
 
 
 def marquer_anomalie(anomalie_id: int, statut: str) -> None:
+    vider_cache()
     with engine().begin() as cx:
         cx.execute(text("UPDATE anomalies SET statut = :s WHERE id = :id"), {"s": statut, "id": anomalie_id})

@@ -1,7 +1,7 @@
 """Tests du dashboard : chaque page s'exécute sans erreur sur l'API factice. Lancer : uv run pytest
 
 AppTest de Streamlit exécute une page comme un navigateur le ferait, sans l'ouvrir.
-On remplace les appels réseau (httpx.request) par le TestClient de FastAPI :
+On remplace le client HTTP (commun._client) par le TestClient de FastAPI :
 pas besoin de lancer l'API à côté.
 """
 
@@ -26,13 +26,8 @@ def api_factice(monkeypatch):
     sys.modules.pop("commun", None)
     import commun
 
-    monkeypatch.setattr(
-        commun.httpx,
-        "request",
-        lambda methode, url, params=None, timeout=None: client.request(
-            methode, url.removeprefix(commun.API), params=params
-        ),
-    )
+    monkeypatch.setattr(commun, "_client", lambda: client)
+    commun._lire.clear()  # chaque test repart d'un cache vide
 
 
 @pytest.mark.parametrize("page", PAGES)
