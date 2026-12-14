@@ -24,7 +24,7 @@ VS Code : installer les extensions **Python** et **Ruff**, et choisir l'interpr�
 |---|---|---|
 | 0 (une fois) | Remplir la base avec le CSV | `uv run python -m pipeline.nettoyage` |
 | 1 | Simulateur : rejoue janvier 2009, injecte les anomalies, lance l'IA | `uv run python -m simulateur.rejeu --reinitialiser --avance "2009-01-14 18:00"` |
-| 2 | API (doc interactive sur http://localhost:8000/docs) | `uv run fastapi dev api/main.py` |
+| 2 | API (doc interactive sur http://localhost:8000/docs) | `uv run fastapi run api/main.py` |
 | 3 | Dashboard (s'ouvre dans le navigateur) | `uv run streamlit run dashboard/Accueil.py` |
 
 - Au premier lancement, le simulateur entraîne l'IA sur 2007-2008 (environ une minute), puis garde
@@ -32,6 +32,8 @@ VS Code : installer les extensions **Python** et **Ruff**, et choisir l'interpr�
 - `--avance` fait défiler vite jusqu'à une heure intéressante (le soir, quand la maison consomme),
   puis le simulateur continue en temps réel : 1 seconde = 1 minute simulée (`--vitesse 5` pour aller 5 fois plus vite).
 - Ctrl+C arrête le simulateur ; relancé sans `--reinitialiser`, il reprend où il en était.
+- `fastapi run` lance l'API sans rechargement automatique (stable pour la démo). Pour développer l'API,
+  `uv run fastapi dev api/main.py` la relance à chaque sauvegarde.
 - Sans `DATABASE_URL` dans `.env`, l'API passe en **mode factice** : elle renvoie les exemples de
   `api/exemples.json`. Pratique pour travailler sur le dashboard sans base.
 

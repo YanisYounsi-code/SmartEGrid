@@ -1,0 +1,12 @@
+# Réglages de Streamlit pour le projet (lus automatiquement au lancement).
+[server]
+showEmailPrompt = false     # pas de question « email » au premier lancement
+
+[browser]
+gatherUsageStats = false    # pas de statistiques d'usage envoyées à Streamlit
+
+[theme]
+primaryColor = "#F28D64"    # corail : boutons, curseurs
+backgroundColor = "#FFFAF9"
+secondaryBackgroundColor = "#F3E4E2"  # rose poudré clair : barre de gauche, cartes
+textColor = "#2B1D20"
