@@ -168,6 +168,8 @@ PostgreSQL (une seule base pour l'application et l'entrepôt), uv (même environ
 | Tous les tests (sans base, moins de 20 s) | `uv run pytest` |
 | Test de bout en bout sur une base PostgreSQL de test (vide, elle sera effacée) | `$env:DATABASE_URL_TEST="postgresql+psycopg://…"; uv run pytest tests/test_integration.py` |
 | Mesurer l'IA sur la base (précision, rappel, MAE) | `uv run python -m ia.evaluation` |
+| Figure « conso par heure et par saison » (entrepôt) | `uv run python -m analyses.figure_saisons` |
+| Bilan avant / après sur la période simulée | `uv run python -m analyses.bilan` |
 | Mettre le code au propre | `uv run ruff format .` puis `uv run ruff check --fix .` |
 | Ajouter une librairie | `uv add nom` (jamais `pip install`), puis commiter `pyproject.toml` et `uv.lock` |
 | Recréer les tables | `uv run python -m db.creer --oui` (efface tout) |
