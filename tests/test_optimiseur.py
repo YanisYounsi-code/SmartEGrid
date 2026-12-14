@@ -35,7 +35,7 @@ def test_decaler_le_lavage_lance_en_heures_pleines():
     )
 
 
-def test_les_zones_decochees_sont_ignorees():
+def test_les_zones_decochees_ne_sont_pas_decalees():
     recos = recommander(_jour_avec_lavage(), [], TARIF, pd.Timestamp("2009-01-14 20:30"), zones=(3,))
     assert all(r["sous_compteur"] == 3 for r in recos)
 
@@ -43,5 +43,6 @@ def test_les_zones_decochees_sont_ignorees():
 def test_couper_un_appareil_oublie():
     df = _jour_avec_lavage()
     oubli = {"id": 7, "type": "appareil_oublie", "sous_compteur": 1, "ts_debut": "2009-01-14 13:00", "ts_fin": None}
-    recos = recommander(df, [oubli], TARIF, pd.Timestamp("2009-01-14 14:30"), zones=(1,))
-    assert recos[0]["code"] == "couper_oubli" and recos[0]["mode"] == "auto" and recos[0]["anomalie_id"] == 7
+    recos = recommander(df, [oubli], TARIF, pd.Timestamp("2009-01-14 14:30"), zones=(2, 3))  # cuisine décochée
+    coupe = [r for r in recos if r["code"] == "couper_oubli"]
+    assert len(coupe) == 1 and coupe[0]["mode"] == "auto" and coupe[0]["anomalie_id"] == 7

@@ -23,6 +23,7 @@ with st.sidebar:
     fin_hc = st.selectbox("Fin des heures creuses", heures, index=6, format_func=lambda h: f"{h} h", key="hc_fin")
     zones = st.multiselect(
         "Zones qu'on accepte de décaler",
+        help="Couper un appareil oublié est toujours proposé, quelle que soit la zone.",
         options=[1, 2, 3],
         default=[2, 3],
         format_func=lambda z: SOUS_COMPTEURS[z],
@@ -38,7 +39,7 @@ st.caption(
 # 2. Les recommandations, recalculées par l'optimiseur avec ces réglages
 data = appeler("/recommandations", statut="proposee", hc_debut=debut_hc, hc_fin=fin_hc, zones=zones, mode=mode)
 if data is not None:
-    recos = [r for r in data["recommandations"] if r["sous_compteur"] in zones or r["sous_compteur"] is None]
+    recos = data["recommandations"]  # déjà filtrées par l'optimiseur selon les zones
     # Mode auto : les règles simples (mode « auto », ex. couper un appareil oublié) s'appliquent seules
     if mode == "auto":
         for r in [r for r in recos if r["mode"] == "auto"]:

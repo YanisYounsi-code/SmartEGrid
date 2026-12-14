@@ -111,11 +111,11 @@ def chauffe_eau_nuit(
         energie = float((df.loc[a:b, "sub_metering_3"] - 1).clip(lower=0).sum() * WH_EN_KWH)
         if energie < 0.3:
             continue
-        nouveau = tarif.prochaine_creuse(maintenant)
+        nouveau = tarif.prochaine_creuse(debut)  # début des heures creuses qui suivent cette chauffe
         sortie.append(
             {
                 "code": "chauffe_eau_nuit",
-                "titre": f"Programmer le chauffe-eau à {_heure(nouveau)}",
+                "titre": f"Programmer le chauffe-eau en heures creuses ({_heure(nouveau)})",
                 "explication": (
                     f"Le chauffe-eau a chauffé de {_heure(debut)} à {_heure(fin)} en heures pleines "
                     f"({energie:.1f} kWh). En le programmant sur les heures creuses, l'eau chauffe la nuit."
@@ -182,6 +182,7 @@ def recommander(
         recos += decaler_lavage(minutes, tarif, maintenant, mode)
     if 3 in zones:
         recos += chauffe_eau_nuit(minutes, tarif, maintenant, mode)
-    if 1 in zones:
-        recos += couper_oubli(anomalies, minutes, tarif, maintenant)
+    # Couper un appareil oublié n'est pas un décalage : on le propose toujours, quelles que soient
+    # les zones cochées (elles ne disent que ce qu'on accepte de DÉCALER).
+    recos += couper_oubli(anomalies, minutes, tarif, maintenant)
     return sorted(recos, key=lambda r: r["gain_eur"], reverse=True)
