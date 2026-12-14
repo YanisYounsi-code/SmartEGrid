@@ -99,9 +99,9 @@ def seuil_pic_kw() -> float:
     return round(float(v), 1) if v else 4.0
 
 
-def _message(a) -> str:
-    fin = pd.Timestamp(a["ts_fin"]) if a["ts_fin"] else None
-    duree = int(((fin or pd.Timestamp(a["detectee_le"])) - pd.Timestamp(a["ts_debut"])).total_seconds() // 60)
+def _message(a, maintenant: pd.Timestamp) -> str:
+    fin = pd.Timestamp(a["ts_fin"]) if a["ts_fin"] else maintenant  # en cours : jusqu'à maintenant
+    duree = int((fin - pd.Timestamp(a["ts_debut"])).total_seconds() // 60)
     kwh = a["exces_kwh"] or 0
     return MESSAGES[a["type"]].format(duree=max(duree, 1), kwh=kwh, kw=kwh * 60 / max(duree, 1))
 
@@ -137,7 +137,7 @@ def anomalies(depuis: str | None) -> dict:
                 "exces_kwh": a["exces_kwh"],
                 "methode": a["methode"],
                 "statut": a["statut"],
-                "message": _message(a),
+                "message": _message(a, maintenant),
             }
             for a in lignes
         ],

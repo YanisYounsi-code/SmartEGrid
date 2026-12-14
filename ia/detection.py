@@ -4,7 +4,7 @@ Principe : on apprend d'abord à quoi ressemble une consommation NORMALE (sur 20
 puis on signale ce qui s'en écarte trop. Quatre règles, une par type d'anomalie :
 
 - pic             : puissance totale à plus de 4 écarts-types de la normale de cette heure
-                    (z-score), pendant au moins 3 minutes ;
+                    (z-score) et 2,5 kW au-dessus, pendant au moins 5 minutes ;
 - veille_anormale : la nuit (1 h - 5 h), la consommation hors sous-compteurs dépasse nettement la veille habituelle ;
 - appareil_oublie : la cuisine consomme fort sans interruption pendant plus d'une heure ;
 - derive          : le chauffe-eau consomme plus que ce qu'on a jamais vu à l'entraînement.
@@ -35,7 +35,7 @@ class Profil:
 
     moyenne_h: np.ndarray  # puissance moyenne (kW) pour chaque heure de la journée (24 valeurs)
     ecart_h: np.ndarray  # écart-type (kW) pour chaque heure
-    veille_nuit: float  # consommation de fond habituelle la nuit, hors sous-compteurs (kW), 95e centile
+    veille_nuit: float  # consommation de fond typique la nuit, hors sous-compteurs (kW), médiane
     cuisine_max_60: float  # plus forte moyenne cuisine sur 60 min jamais vue (Wh/min), 99,9e centile
     chauffe_eau_max_30: float  # idem pour le chauffe-eau sur 30 min (Wh/min)
     foret: IsolationForest | None = field(default=None, repr=False)
@@ -76,7 +76,7 @@ def entrainer(historique: pd.DataFrame, avec_foret: bool = True, graine: int = 4
     profil = Profil(
         moyenne_h=par_heure.mean().reindex(range(24)).to_numpy(),
         ecart_h=par_heure.std().reindex(range(24)).to_numpy(),
-        veille_nuit=float(fond_nuit.quantile(0.95)),
+        veille_nuit=float(fond_nuit.median()),
         cuisine_max_60=float(df["sub_metering_1"].rolling(60, min_periods=45).mean().quantile(0.999)),
         chauffe_eau_max_30=float(df["sub_metering_3"].rolling(30, min_periods=20).mean().quantile(0.999)),
     )
@@ -145,8 +145,8 @@ def detecter(minutes: pd.DataFrame, profil: Profil, methode: str = "zscore") -> 
     # 1. Veille anormale : consommation hors sous-compteurs, médiane glissante sur 60 min, la nuit
     fond = _fond(df).rolling(60, min_periods=40).median()
     nuit = pd.Series((heure >= 1) & (heure < 5))
-    seuil_veille = profil.veille_nuit + 0.2
-    for a, b in _evenements(nuit & (fond > seuil_veille), df["ts"], duree_min=45, trou_max=15):
+    seuil_veille = profil.veille_nuit + 0.6  # 600 W de plus que d'habitude, toute la nuit
+    for a, b in _evenements(nuit & (fond > seuil_veille), df["ts"], duree_min=120, trou_max=15):
         ajouter(
             "veille_anormale",
             None,
@@ -182,15 +182,15 @@ def detecter(minutes: pd.DataFrame, profil: Profil, methode: str = "zscore") -> 
     for e in sortie:
         fin = e["ts_fin"] if e["ts_fin"] is not None else df["ts"].iloc[-1]
         couvert |= (df["ts"] >= e["ts_debut"] - pd.Timedelta(minutes=60)) & (df["ts"] <= fin)
-    fort = (total - attendu > 2) & ~couvert
+    fort = (total - attendu > 2.5) & ~couvert
     if methode == "isolation_forest" and profil.foret is not None:
         score_if = -profil.foret.score_samples(_variables(df))  # plus c'est haut, plus c'est rare
         seuil = -profil.foret.offset_
         signal = pd.Series(score_if > seuil) & fort
-        for a, b in [g for g in _evenements(signal, df["ts"], duree_min=3) if g[1] - g[0] < 45]:
+        for a, b in [g for g in _evenements(signal, df["ts"], duree_min=5) if g[1] - g[0] < 45]:
             ajouter("pic", None, a, b, (score_if[a : b + 1].max() - seuil) * 5 + 0.5, (total - attendu)[a : b + 1])
     else:
-        for a, b in [g for g in _evenements((z > 4) & fort, df["ts"], duree_min=3, trou_max=2) if g[1] - g[0] < 45]:
+        for a, b in [g for g in _evenements((z > 4) & fort, df["ts"], duree_min=5, trou_max=2) if g[1] - g[0] < 45]:
             ajouter("pic", None, a, b, z[a : b + 1].max() / 8, (total - attendu)[a : b + 1])
 
     return sorted(sortie, key=lambda e: e["ts_debut"])

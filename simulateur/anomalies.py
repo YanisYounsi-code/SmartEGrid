@@ -29,7 +29,7 @@ def injecter(minutes: pd.DataFrame, graine: int = 42, par_jour: float = 1.2) -> 
 
     En moyenne `par_jour` anomalies par jour, réparties entre 4 types :
     - pic             : +3 à +5 kW pendant 5 à 15 min, n'importe quand ;
-    - veille_anormale : +0,3 à +0,6 kW toute la nuit (1 h - 5 h), comme un appareil resté en veille ;
+    - veille_anormale : +0,8 à +1,2 kW toute la nuit (1 h - 5 h), comme un radiateur d'appoint oublié ;
     - appareil_oublie : four allumé (+2 kW sur la cuisine) pendant 70 à 150 min, après un repas ;
     - derive          : chauffe-eau qui consomme de plus en plus sur 6 h (résistance entartrée).
     Les minutes manquantes (NaN) restent manquantes : on n'invente pas de mesure.
@@ -50,7 +50,7 @@ def injecter(minutes: pd.DataFrame, graine: int = 42, par_jour: float = 1.2) -> 
             kw, sc = rng.uniform(3, 5), None
         elif type_ == "veille_anormale":
             debut, fin = jour + pd.Timedelta(hours=1), jour + pd.Timedelta(hours=5)
-            kw, sc = rng.uniform(0.3, 0.6), None
+            kw, sc = rng.uniform(0.8, 1.2), None
         elif type_ == "appareil_oublie":
             debut = jour + pd.Timedelta(hours=float(rng.choice([13.5, 21.0])))
             fin = debut + pd.Timedelta(minutes=int(rng.integers(70, 151)))
