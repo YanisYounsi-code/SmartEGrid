@@ -1,0 +1,3 @@
+﻿option;secondes_pour_500k_lignes;dates_justes
+Format donné %d/%m/%Y (retenu);0,55;oui
+pandas devine le format;14,55;65% justes (jour et mois inversés quand le jour ≤ 12)

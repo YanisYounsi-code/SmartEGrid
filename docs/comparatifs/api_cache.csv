@@ -1,0 +1,3 @@
+﻿cas;mediane_ms
+Sans cache (chaque appel va à PostgreSQL);28,16
+Avec cache memo(4 s) (retenu);0,0

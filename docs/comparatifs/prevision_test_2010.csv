@@ -1,0 +1,9 @@
+﻿modele;mae_kw;rmse_kw;gain_vs_veille_pct;apprentissage_s;prevision_s
+Même heure la veille (référence);0,558;0,823;0,0;;
+Même heure la semaine passée;0,574;0,829;-2,9;;
+Profil moyen (heure × jour × mois);0,489;0,675;12,4;;
+Régression linéaire;0,47;0,631;15,8;0,027;0,007
+k plus proches voisins (k=20);0,474;0,655;15,1;0,021;0,296
+Réseau de neurones (MLP 64-32);0,47;0,636;15,8;1,64;0,004
+Random Forest (300 arbres);0,47;0,635;15,8;3,194;0,087
+HistGradientBoosting (retenu);0,462;0,628;17,2;0,585;0,027

@@ -170,6 +170,8 @@ PostgreSQL (une seule base pour l'application et l'entrepôt), uv (même environ
 | Mesurer l'IA sur la base (précision, rappel, MAE) | `uv run python -m ia.evaluation` |
 | Figure « conso par heure et par saison » (entrepôt) | `uv run python -m analyses.figure_saisons` |
 | Bilan avant / après sur la période simulée | `uv run python -m analyses.bilan` |
+| Relancer un modèle testé, par exemple Random Forest (liste : `ia/modeles_testes/README.md`) | `uv run python -m ia.modeles_testes.prevision.random_forest` |
+| Comparatifs des choix techniques (voir `docs/COMPARATIFS.md`) | `uv run python -m analyses.comparatifs.prevision` (idem `.detection`, `.nettoyage`, `.optimiseur`, `.base`, `.api_dashboard`) |
 | Mettre le code au propre | `uv run ruff format .` puis `uv run ruff check --fix .` |
 | Ajouter une librairie | `uv add nom` (jamais `pip install`), puis commiter `pyproject.toml` et `uv.lock` |
 | Recréer les tables | `uv run python -m db.creer --oui` (efface tout) |

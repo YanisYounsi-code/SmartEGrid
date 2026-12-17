@@ -1,0 +1,4 @@
+﻿requete_api;lignes;mediane_ms
+GET /consommation pas=heure, 2 semaines, 2 scénarios (vue actuelle);672;23,41
+Même résultat, filtre sur ts + prix en CASE (piste);672;10,45
+GET /consommation pas=minute, 24 h, 2 scénarios;2880;11,46

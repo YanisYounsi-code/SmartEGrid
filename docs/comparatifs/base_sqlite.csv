@@ -1,0 +1,4 @@
+﻿requete;postgresql_ms;sqlite_memoire_ms
+Courbe minute d'une journée;0,95;0,56
+Moyennes horaires sur 2 semaines;5,4;4,83
+Une minute précise;0,13;0,0
