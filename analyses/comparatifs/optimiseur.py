@@ -16,10 +16,13 @@ import time
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import linprog
 
 from analyses.comparatifs.commun import ecrire, minutes
-from optimiseur.recommandations import Tarif, _cycles, chauffe_eau_nuit, decaler_lavage
+
+# Les deux stratégies « borne maximale » ont leur propre fichier, avec leur explication :
+from ia.modeles_testes.optimiseur.optimisation_lineaire import lineaire  # noqa: E402
+from ia.modeles_testes.optimiseur.tout_decaler_22h import tout_decaler  # noqa: E402
+from optimiseur.recommandations import Tarif, chauffe_eau_nuit, decaler_lavage
 
 KW = 60 / 1000  # Wh/min → kW
 
@@ -69,76 +72,6 @@ def regles(df: pd.DataFrame, tarif: Tarif) -> tuple[pd.Series, dict]:
             total.loc[apres[ok].to_numpy()] += kw[ok]
             attente.append((nouveau - r["ts_debut"]).total_seconds() / 3600)
     return total, {"actions_demandees": nb, "attente_moyenne_h": round(float(np.mean(attente)), 1)}
-
-
-def _decalable(df: pd.DataFrame, tarif: Tarif) -> pd.Series:
-    """Puissance (kW) décalable consommée en HP : les cycles de lavage et de chauffe-eau.
-
-    Même définition que les règles (cycles repérés par _cycles, moins 1 Wh/min de fond),
-    pour que C et D décalent la même énergie que B pourrait décaler : seul le « comment » change.
-    """
-    d = df.reset_index(drop=True)
-    hp = ~((d["ts"].dt.hour >= tarif.hc_debut) | (d["ts"].dt.hour < tarif.hc_fin))
-    kw = pd.Series(0.0, index=d.index)
-    for col, seuil, duree in [("sub_metering_2", 8, 15), ("sub_metering_3", 10, 20)]:
-        for a, b in _cycles(d[col], d["ts"], seuil=seuil, duree_min=duree):
-            kw.loc[a:b] += ((d.loc[a:b, col] - 1).clip(lower=0) * KW).to_numpy()
-    return kw.where(hp, 0).set_axis(d["ts"])
-
-
-def tout_decaler(df: pd.DataFrame, tarif: Tarif) -> tuple[pd.Series, dict]:
-    total = df.set_index("ts")["global_active_power"].copy()
-    kw = _decalable(df, tarif)
-    total -= kw.fillna(0)
-    par_jour = (kw.fillna(0) / 60).groupby(kw.index.normalize()).sum()  # kWh
-    for jour, kwh in par_jour.items():
-        # toute l'énergie est relancée à 22 h, à 2 kW (puissance d'un chauffe-eau), jusqu'à épuisement
-        n = int(round(kwh / 2 * 60))
-        idx = pd.date_range(jour + pd.Timedelta(hours=22), periods=n, freq="min")
-        idx = idx[idx.isin(total.index)]
-        total.loc[idx] += 2.0
-    return total, {"actions_demandees": int((par_jour > 0).sum()), "attente_moyenne_h": None}
-
-
-def lineaire(df: pd.DataFrame, tarif: Tarif, plafond_kw: float) -> tuple[pd.Series, dict]:
-    """Même énergie que « tout décaler », mais répartie par un programme linéaire sous un plafond."""
-    total = df.set_index("ts")["global_active_power"].copy()
-    kw = _decalable(df, tarif)
-    total -= kw.fillna(0)
-    heures = total.resample("h").mean()
-    par_jour = (kw.fillna(0) / 60).groupby(kw.index.normalize()).sum()
-    duree = 0.0
-    for jour, kwh in par_jour.items():
-        creuses = pd.date_range(jour + pd.Timedelta(hours=22), periods=8, freq="h")
-        base = heures.reindex(creuses).fillna(0).to_numpy()
-        marge = np.clip(plafond_kw - base, 0, None)
-        if kwh <= 0 or marge.sum() < kwh:
-            marge = marge + (kwh - marge.sum() + 0.01) / 8  # plafond impossible : on le relâche un peu
-        t0 = time.perf_counter()
-        # Variables : kWh mis dans chacune des 8 heures creuses. Coût identique (prix HC) :
-        # on minimise la puissance de pointe en ajoutant une variable « pic » p, x_i + base_i ≤ p.
-        c = np.r_[np.zeros(8), 1.0]
-        a_ub = np.c_[np.eye(8), -np.ones(8)]
-        b_ub = -base
-        res = linprog(
-            c,
-            A_ub=a_ub,
-            b_ub=b_ub,
-            A_eq=[np.r_[np.ones(8), 0]],
-            b_eq=[kwh],
-            bounds=[(0, m) for m in marge] + [(0, None)],
-            method="highs",
-        )
-        duree += time.perf_counter() - t0
-        for h, x in zip(creuses, res.x[:8], strict=True):
-            idx = pd.date_range(h, periods=60, freq="min")
-            idx = idx[idx.isin(total.index)]
-            total.loc[idx] += x  # x kWh sur 1 h = x kW de plus pendant l'heure
-    return total, {
-        "actions_demandees": int((par_jour > 0).sum()),
-        "attente_moyenne_h": None,
-        "calcul_s": round(duree, 2),
-    }
 
 
 def main() -> None:

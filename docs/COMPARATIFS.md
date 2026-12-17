@@ -5,6 +5,9 @@ résultats chiffrés et la raison du choix final. Tous les chiffres viennent des
 `analyses/comparatifs/`, lancés sur le vrai jeu de données UCI (2 075 259 minutes, 2006-2010).
 Les tableaux bruts sont dans `docs/comparatifs/*.csv` (ils s'ouvrent dans Excel).
 
+Le code de chaque modèle testé est aussi dans son propre fichier, exécutable seul :
+`ia/modeles_testes/` (liste et commandes dans `ia/modeles_testes/README.md`).
+
 Pour tout relancer (environ 5 minutes) :
 
 ```bash

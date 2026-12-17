@@ -1,5 +1,5 @@
 ﻿strategie;cout_eur;part_hp_pct;pic_horaire_kw;heures_au_dessus_de_5kw;actions_demandees;attente_moyenne_h;temps_total_s;calcul_s;gain_eur_an;part_du_gain_max_pct
 A. Ne rien faire;1908,47;80,7;6,52;7;0;;;;0,0;0,0
-B. 3 règles explicables (retenu);1844,7;68,5;7,18;34;1331;8,8;56,5;;63,77;37,0
-C. Tout décaler à 22 h;1740,5;48,8;6,49;17;363;;2,7;;167,97;98,0
-D. Optimisation linéaire sous plafond;1737,75;48,6;4,6;0;363;;27,7;0,7;170,72;100,0
+B. 3 règles explicables (retenu);1844,7;68,5;7,18;34;1331;8,8;54,2;;63,77;37,0
+C. Tout décaler à 22 h;1740,5;48,8;6,49;17;363;;4,4;;167,97;98,0
+D. Optimisation linéaire sous plafond;1737,75;48,6;4,6;0;363;;21,8;0,62;170,72;100,0
