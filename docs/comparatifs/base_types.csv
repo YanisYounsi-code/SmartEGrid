@@ -1,0 +1,4 @@
+﻿type;taille_table_mo;moyenne_mensuelle_4_ans_ms
+REAL, 4 octets (retenu);141,0;103,91
+DOUBLE PRECISION, 8 octets;191,9;107,85
+NUMERIC(8,3);155,2;133,32

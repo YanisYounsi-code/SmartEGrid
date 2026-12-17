@@ -1,0 +1,10 @@
+﻿index;taille_index_mo;requete;plan;execution_ms;mediane_client_ms
+Aucun index;0,0;Courbe minute d'une journée;Parallel Seq Scan;43,5;37,5
+Aucun index;0,0;Moyennes horaires sur 2 semaines;Parallel Seq Scan;37,99;37,59
+Aucun index;0,0;Une minute précise;Parallel Seq Scan;33,34;33,37
+B-tree (clé primaire, retenu);46,64;Courbe minute d'une journée;Index Scan using bench_idx;0,26;0,63
+B-tree (clé primaire, retenu);46,64;Moyennes horaires sur 2 semaines;Index Scan using bench_idx;5,62;3,97
+B-tree (clé primaire, retenu);46,64;Une minute précise;Index Scan using bench_idx;0,01;0,08
+BRIN;0,02;Courbe minute d'une journée;Bitmap Heap Scan / Bitmap Index Scan;1,17;1,4
+BRIN;0,02;Moyennes horaires sur 2 semaines;Bitmap Heap Scan / Bitmap Index Scan;6,47;4,92
+BRIN;0,02;Une minute précise;Bitmap Heap Scan / Bitmap Index Scan;0,71;0,89

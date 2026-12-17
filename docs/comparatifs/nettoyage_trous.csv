@@ -1,0 +1,6 @@
+﻿classe;nb_trous;minutes_manquantes;part_des_minutes_manquantes_pct
+1 min;38;38;0,1
+2-10 min;18;44;0,2
+11-60 min;6;206;0,8
+1-24 h;3;1044;4,0
+plus d'un jour;6;24647;94,9

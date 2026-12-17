@@ -1,0 +1,4 @@
+﻿methode;lignes_par_seconde;estimation_2_millions_s
+COPY (retenu);336046;6
+INSERT (executemany, par lots);40384;51
+INSERT une ligne à la fois;7957;261

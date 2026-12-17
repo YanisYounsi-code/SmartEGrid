@@ -1,0 +1,3 @@
+﻿option;taille_mo;lecture_s
+CSV brut (lecture + conversion des dates);133,0;2,67
+Parquet nettoyé (retenu);23,1;0,03

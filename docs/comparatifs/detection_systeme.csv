@@ -1,0 +1,3 @@
+﻿approche;alertes;precision;rappel;f1;fausses_alertes_par_semaine;temps_par_fenetre_s;retrouves_appareil_oublie;retrouves_derive;retrouves_pic;retrouves_veille_anormale
+4 règles (z-score + seuils appris), retenu;175;0,75;0,75;0,75;1,95;0,02;47/47;26/28;21/62;33/33
+IsolationForest seule pour tous les types;43;0,33;0,06;0,11;1,32;0,05;8/47;3/28;0/62;0/33

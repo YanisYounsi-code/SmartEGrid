@@ -1,0 +1,13 @@
+﻿methode;alertes;precision;rappel;f1;fausses_alertes_par_semaine
+z-score par heure > 4 + écart ≥ 2,5 kW;53;0,38;0,32;0,35;1,5
+IQR par heure (> Q3 + 3 × IQR) + écart ≥ 2,5 kW;65;0,34;0,35;0,35;1,95
+z-score global (sans l'heure) > 4 + écart ≥ 2,5 kW;67;0,33;0,35;0,34;2,05
+z-score global (sans l'heure) > 4;67;0,33;0,35;0,34;2,05
+z-score par heure > 4;57;0,35;0,32;0,34;1,68
+IQR par heure (> Q3 + 3 × IQR);163;0,13;0,35;0,2;6,41
+Seuil fixe (99,9e centile, 7.0 kW);9;0,22;0,03;0,06;0,32
+Seuil fixe (99,9e centile, 7.0 kW) + écart ≥ 2,5 kW;9;0,22;0,03;0,06;0,32
+IsolationForest + écart ≥ 2,5 kW;26;0,0;0,0;0,0;1,18
+IsolationForest;26;0,0;0,0;0,0;1,18
+Local Outlier Factor + écart ≥ 2,5 kW;10;0,0;0,0;0,0;0,45
+Local Outlier Factor;44;0,0;0,0;0,0;2,0
